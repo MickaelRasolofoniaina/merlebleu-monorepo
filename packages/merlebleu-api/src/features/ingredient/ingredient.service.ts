@@ -14,6 +14,10 @@ import {
   ProductionConsumptionSchema,
 } from './production/production.entity';
 import {
+  StockEntryEntity,
+  StockEntrySchema,
+} from './stock-entry/stock-entry.entity';
+import {
   CreateIngredientDto,
   UpdateIngredientDto,
   UpdateIngredientStockDto,
@@ -28,6 +32,8 @@ export class IngredientService {
     private readonly recipeLineRepo: Repository<RecipeLineEntity>,
     @InjectRepository(ProductionConsumptionSchema)
     private readonly consumptionRepo: Repository<ProductionConsumptionEntity>,
+    @InjectRepository(StockEntrySchema)
+    private readonly stockEntryRepo: Repository<StockEntryEntity>,
   ) {}
 
   async findIngredients(
@@ -87,9 +93,10 @@ export class IngredientService {
   }
 
   async deleteIngredient(id: string): Promise<void> {
-    const [inRecipes, inProductions] = await Promise.all([
+    const [inRecipes, inProductions, inStockEntries] = await Promise.all([
       this.recipeLineRepo.count({ where: { ingredient: { id } } }),
       this.consumptionRepo.count({ where: { ingredient: { id } } }),
+      this.stockEntryRepo.count({ where: { ingredient: { id } } }),
     ]);
     if (inRecipes > 0)
       throw new ConflictException(
@@ -98,6 +105,10 @@ export class IngredientService {
     if (inProductions > 0)
       throw new ConflictException(
         'Cet ingrédient a déjà été consommé par une production, il ne peut plus être supprimé',
+      );
+    if (inStockEntries > 0)
+      throw new ConflictException(
+        'Cet ingrédient a des entrées de stock, il ne peut plus être supprimé',
       );
     const result = await this.repo.delete(id);
     if (!result.affected)

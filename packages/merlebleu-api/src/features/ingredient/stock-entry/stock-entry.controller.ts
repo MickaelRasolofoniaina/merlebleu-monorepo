@@ -11,9 +11,12 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
+import { UserRole } from '@merlebleu/shared';
+import { Roles } from '@shared/auth/roles';
 import { StockEntryService } from './stock-entry.service';
 import { CreateStockEntriesDto, UpdateStockEntryDto } from './stock-entry.dto';
 
+@Roles(UserRole.ADMIN, UserRole.PASTRY_CHEF)
 @Controller('stock-entry')
 export class StockEntryController {
   constructor(private readonly stockEntryService: StockEntryService) {}

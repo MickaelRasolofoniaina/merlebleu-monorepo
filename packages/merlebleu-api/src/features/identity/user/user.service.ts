@@ -112,9 +112,18 @@ export class UserService {
       user.shop = shopId ? ({ id: shopId } as ShopEntity) : (null as unknown as undefined);
     }
 
-    await this.userRepository.save(user);
+    try {
+      await this.userRepository.save(user);
+    } catch (error) {
+      if (error.code === '23505') {
+        throw new BadRequestException(
+          'Un utilisateur avec cet e-mail existe déjà.',
+        );
+      }
+      throw error;
+    }
 
-    return this.userRepository.findOne({ where: { id }, relations: { shop: true } });
+    return this.findUserById(id);
   }
 
   async deleteUser(id: string, actingUserId?: string) {

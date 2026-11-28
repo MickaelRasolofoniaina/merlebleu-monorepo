@@ -7,9 +7,12 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
+import { UserRole } from '@merlebleu/shared';
+import { Roles } from '@shared/auth/roles';
 import { ProductionService } from './production.service';
 import { SaveProductionDayDto } from './production.dto';
 
+@Roles(UserRole.ADMIN, UserRole.PASTRY_CHEF)
 @Controller('production')
 export class ProductionController {
   constructor(private readonly productionService: ProductionService) {}

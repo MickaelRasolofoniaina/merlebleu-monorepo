@@ -84,7 +84,7 @@ export class StockEntryService {
   /** Saves every line and increments the stocks in one transaction: all or nothing. */
   addStockEntries(dto: CreateStockEntriesDto): Promise<StockEntryEntity[]> {
     return this.dataSource.transaction(async (manager) => {
-      const ids = dto.lines.map((line) => line.ingredientId);
+      const ids = [...new Set(dto.lines.map((line) => line.ingredientId))];
       const ingredients = await manager.find(IngredientSchema, {
         where: { id: In(ids) },
       });

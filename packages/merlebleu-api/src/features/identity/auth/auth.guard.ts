@@ -36,6 +36,9 @@ export class AuthGuard implements CanActivate {
   ) {
     this.bypassAuth =
       (process.env.BYPASS_AUTH ?? 'false').toLowerCase() === 'true';
+    if (this.bypassAuth && process.env.NODE_ENV === 'production') {
+      throw new Error('BYPASS_AUTH cannot be enabled when NODE_ENV=production');
+    }
     if (this.bypassAuth) {
       this.logger.warn(
         'Authentication bypass is ENABLED. This should NOT be used in production!',
@@ -112,13 +115,17 @@ export class AuthGuard implements CanActivate {
     }
 
     const cookies = rawCookie.split(';').map((cookie) => cookie.trim());
-    const accessToken = cookies.find((cookie) =>
-      cookie.startsWith('access_token='),
-    );
+    const prefix = 'access_token=';
+    const accessToken = cookies.find((cookie) => cookie.startsWith(prefix));
     if (!accessToken) {
       return undefined;
     }
 
-    return accessToken.split('=')[1];
+    const value = accessToken.slice(prefix.length);
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
   }
 }

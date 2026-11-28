@@ -12,6 +12,8 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
+import { UserRole } from '@merlebleu/shared';
+import { Roles } from '@shared/auth/roles';
 import { IngredientService } from './ingredient.service';
 import {
   CreateIngredientDto,
@@ -19,6 +21,7 @@ import {
   UpdateIngredientStockDto,
 } from './ingredient.dto';
 
+@Roles(UserRole.ADMIN, UserRole.PASTRY_CHEF)
 @Controller('ingredient')
 export class IngredientController {
   constructor(private readonly ingredientService: IngredientService) {}

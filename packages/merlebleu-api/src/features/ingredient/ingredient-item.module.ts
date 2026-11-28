@@ -5,6 +5,7 @@ import { IngredientService } from './ingredient.service';
 import { IngredientController } from './ingredient.controller';
 import { RecipeLineSchema } from './recipe/recipe.entity';
 import { ProductionConsumptionSchema } from './production/production.entity';
+import { StockEntrySchema } from './stock-entry/stock-entry.entity';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { ProductionConsumptionSchema } from './production/production.entity';
       IngredientSchema,
       RecipeLineSchema,
       ProductionConsumptionSchema,
+      StockEntrySchema,
     ]),
   ],
   providers: [IngredientService],
