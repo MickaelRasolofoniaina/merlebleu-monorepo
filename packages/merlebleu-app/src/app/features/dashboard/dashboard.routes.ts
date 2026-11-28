@@ -1,19 +1,25 @@
 import { Routes } from '@angular/router';
-import { OrderDashboard } from './order/order-dashboard';
+import { OverviewDashboard } from './overview/overview';
 import { TodayDashboard } from './today/today-dashboard';
 
 export const DASHBOARD_ROUTES: Routes = [
   {
-    path: 'order',
-    component: OrderDashboard,
+    path: 'overview',
+    component: OverviewDashboard,
   },
   {
     path: 'today',
     component: TodayDashboard,
   },
   {
+    // former "Commandes" page, replaced by the overview
+    path: 'order',
+    redirectTo: 'overview',
+    pathMatch: 'full',
+  },
+  {
     path: '',
-    redirectTo: 'order',
+    redirectTo: 'overview',
     pathMatch: 'full',
   },
 ];

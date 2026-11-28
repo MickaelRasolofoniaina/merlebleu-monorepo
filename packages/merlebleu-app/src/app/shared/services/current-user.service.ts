@@ -16,4 +16,10 @@ export class CurrentUserService {
   );
 
   readonly isAdmin = computed(() => this.user()?.role === UserRole.ADMIN);
+
+  /** Admin and pastry chef: the roles that can read the finance and stock figures. */
+  readonly canSeeFinance = computed(() => {
+    const role = this.user()?.role;
+    return role === UserRole.ADMIN || role === UserRole.PASTRY_CHEF;
+  });
 }

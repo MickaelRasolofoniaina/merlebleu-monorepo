@@ -10,6 +10,11 @@ import {
   DashboardQueryDto,
   DashboardTodayDetails,
   DashboardTodaySummary,
+  OverviewFinance,
+  OverviewProduction,
+  OverviewQueryDto,
+  OverviewSales,
+  OverviewSummary,
 } from '@merlebleu/shared';
 
 @Injectable({
@@ -53,6 +58,43 @@ export class DashboardService {
 
   getOrderListSummary(): Observable<DashboardOrderListSummary> {
     return this.http.get<DashboardOrderListSummary>(`${this.apiUrl}/order-list-summary`);
+  }
+
+  getOverviewSummary(query: OverviewQueryDto): Observable<OverviewSummary> {
+    return this.http.get<OverviewSummary>(`${this.apiUrl}/overview/summary`, {
+      params: this.toOverviewParams(query),
+    });
+  }
+
+  getOverviewSales(query: OverviewQueryDto): Observable<OverviewSales> {
+    return this.http.get<OverviewSales>(`${this.apiUrl}/overview/sales`, {
+      params: this.toOverviewParams(query),
+    });
+  }
+
+  getOverviewFinance(query: OverviewQueryDto): Observable<OverviewFinance> {
+    return this.http.get<OverviewFinance>(`${this.apiUrl}/overview/finance`, {
+      params: this.toOverviewParams(query),
+    });
+  }
+
+  getOverviewProduction(query: OverviewQueryDto): Observable<OverviewProduction> {
+    return this.http.get<OverviewProduction>(`${this.apiUrl}/overview/production`, {
+      params: this.toOverviewParams(query),
+    });
+  }
+
+  private toOverviewParams(query: OverviewQueryDto): HttpParams {
+    let params = new HttpParams().set('period', query.period).set('year', query.year);
+
+    if (query.month !== undefined) {
+      params = params.set('month', query.month);
+    }
+    if (query.quarter !== undefined) {
+      params = params.set('quarter', query.quarter);
+    }
+
+    return params;
   }
 
   private toParams(query: DashboardQueryDto): HttpParams {

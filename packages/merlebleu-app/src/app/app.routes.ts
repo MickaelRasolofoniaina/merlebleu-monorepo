@@ -8,7 +8,7 @@ import { roleGuard } from './shared/guards/role.guard';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'dashboard/order',
+    redirectTo: 'dashboard/overview',
     pathMatch: 'full',
   },
   {

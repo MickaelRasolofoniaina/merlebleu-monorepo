@@ -1,0 +1,108 @@
+@let finance = data();
+@if (finance === undefined) {
+<div class="flex justify-center py-16"><p-progress-spinner ariaLabel="Chargement" strokeWidth="4" styleClass="!size-10" /></div>
+} @else if (finance === null) {
+<p class="py-10 text-center text-slate-500 dark:text-slate-400">Les chiffres sont indisponibles pour le moment.</p>
+} @else {
+<div class="flex flex-col gap-4">
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <p-card styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600">
+      <ng-template #title><span class="text-lg">12 derniers mois</span></ng-template>
+      <p class="mb-2 text-xs text-slate-500 dark:text-slate-400">Facturé, encaissé et dépenses payées, en Ar (k : millier, M : million)</p>
+      <overview-chart
+        type="line"
+        [labels]="monthLabels()"
+        [series]="monthSeries()"
+        [format]="formatCompactAmount"
+        description="Facturé, encaissé et dépenses payées sur les 12 derniers mois"
+      />
+    </p-card>
+
+    <p-card styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600">
+      <ng-template #title><span class="text-lg">Résultat par mois</span></ng-template>
+      <p class="mb-2 text-xs text-slate-500 dark:text-slate-400">Encaissé moins dépenses payées, en Ar (k : millier, M : million)</p>
+      <overview-chart
+        type="bar"
+        [labels]="monthLabels()"
+        [series]="resultSeries()"
+        [format]="formatCompactAmount"
+        description="Résultat mensuel sur les 12 derniers mois"
+      />
+    </p-card>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <p-card header="Où part l'argent" styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600">
+      @if (finance.expenses.length === 0) {
+      <p class="text-slate-500 dark:text-slate-400">Aucune dépense payée sur cette période.</p>
+      } @else {
+      <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fixes ou variables</p>
+      <div class="flex h-4 gap-0.5 overflow-hidden rounded-md">
+        @for (segment of natureSegments(); track segment.label) {
+        <div [style.width.%]="segment.width" [style.background-color]="segment.color" [attr.title]="segment.label"></div>
+        }
+      </div>
+      <div class="mb-4 mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+        @for (segment of natureSegments(); track segment.label) {
+        <span class="inline-flex items-center gap-1.5">
+          <span class="size-2.5 rounded-sm" [style.background-color]="segment.color"></span>
+          {{ segment.label }} · <strong class="tabular-nums">{{ formatAmount(segment.amount) }}</strong>
+        </span>
+        }
+      </div>
+      <horizontal-bars [rows]="expenseRows()" />
+      }
+      <a routerLink="/expense/grid" class="mt-3 inline-block text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400">
+        Ouvrir la grille des dépenses →
+      </a>
+    </p-card>
+
+    <p-card styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600">
+      <ng-template #title>
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <span class="text-lg">Reste à encaisser</span>
+          <span class="text-sm font-semibold tabular-nums text-orange-600 dark:text-orange-400">
+            {{ formatAmount(finance.unpaidAmount) }} · {{ finance.unpaidOrdersCount }} commande(s)
+          </span>
+        </div>
+      </ng-template>
+      <p class="mb-3 text-xs text-slate-500 dark:text-slate-400">
+        Commandes dont la livraison est passée et dont le solde n'est pas payé, à ce jour.
+      </p>
+      <div class="mb-4 grid grid-cols-3 gap-2">
+        @for (line of finance.aging; track line.bucket) {
+        <div class="rounded-lg border p-2.5" [class]="agingClasses[line.bucket]">
+          <div class="text-xs text-slate-600 dark:text-slate-300">{{ agingLabels[line.bucket] }}</div>
+          <div class="mt-0.5 text-base font-bold tabular-nums">{{ formatAmount(line.amount) }}</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">{{ line.ordersCount }} commande(s)</div>
+        </div>
+        }
+      </div>
+      @if (finance.unpaidOrders.length === 0) {
+      <p class="text-slate-500 dark:text-slate-400">Aucun impayé : toutes les commandes livrées sont soldées.</p>
+      } @else {
+      <div class="flex flex-col divide-y divide-slate-200 dark:divide-slate-700">
+        @for (order of finance.unpaidOrders; track order.id) {
+        <div class="flex flex-wrap items-center justify-between gap-2 py-2">
+          <div class="min-w-0">
+            <div class="font-semibold">{{ order.customerName }}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Livré le {{ formatShortDay(order.deliveryDate) }}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <p-tag
+              [value]="order.daysSinceDelivery + ' j'"
+              [severity]="order.daysSinceDelivery > 30 ? 'danger' : order.daysSinceDelivery > 7 ? 'warn' : 'secondary'"
+            />
+            <strong class="tabular-nums">{{ formatAmount(order.balanceAmount) }}</strong>
+          </div>
+        </div>
+        }
+      </div>
+      }
+      <a routerLink="/sale/order/late" class="mt-3 inline-block text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400">
+        Voir les commandes à solder →
+      </a>
+    </p-card>
+  </div>
+</div>
+}

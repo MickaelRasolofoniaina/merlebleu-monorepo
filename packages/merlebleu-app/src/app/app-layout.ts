@@ -69,7 +69,7 @@ export class AppLayout implements OnInit, OnDestroy {
       prefixes: ['/dashboard'],
       items: [
         { label: "Aujourd'hui", icon: 'pi pi-calendar', routerLink: ['/dashboard/today'] },
-        { label: 'Commandes', icon: 'pi pi-chart-bar', routerLink: ['/dashboard/order'] },
+        { label: 'Pilotage', icon: 'pi pi-chart-bar', routerLink: ['/dashboard/overview'] },
       ],
     },
     {
