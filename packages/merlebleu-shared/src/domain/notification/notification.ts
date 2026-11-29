@@ -5,6 +5,7 @@ export enum NotificationType {
   ORDER_UPDATED = 'ORDER_UPDATED',
   ORDER_DELETED = 'ORDER_DELETED',
   ORDER_READY = 'ORDER_READY',
+  ORDER_CANCELLED = 'ORDER_CANCELLED',
 }
 
 export interface Notification {

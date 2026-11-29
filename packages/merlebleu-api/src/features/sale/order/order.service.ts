@@ -97,6 +97,7 @@ export class OrderService {
       status?: OrderStatus;
       statuses?: OrderStatus[];
       excludeDelivered?: boolean;
+      excludeCancelled?: boolean;
       shopId?: string;
     },
   ): Promise<ResultPaged<OrderEntity>> {
@@ -149,10 +150,17 @@ export class OrderService {
       query.andWhere('orders.orderStatus IN (:...statuses)', {
         statuses: filters.statuses,
       });
-    } else if (filters?.excludeDelivered) {
-      query.andWhere('orders.orderStatus != :deliveredStatus', {
-        deliveredStatus: OrderStatus.DELIVERED,
-      });
+    } else {
+      if (filters?.excludeDelivered) {
+        query.andWhere('orders.orderStatus != :deliveredStatus', {
+          deliveredStatus: OrderStatus.DELIVERED,
+        });
+      }
+      if (filters?.excludeCancelled) {
+        query.andWhere('orders.orderStatus != :cancelledStatus', {
+          cancelledStatus: OrderStatus.CANCELLED,
+        });
+      }
     }
 
     if (filters?.shopId) {
@@ -470,6 +478,15 @@ export class OrderService {
         customerName: existingOrder.customerName,
         actorName,
         targetRoles: CASHIER_NOTIFICATION_ROLES,
+      });
+    }
+
+    if (status === OrderStatus.CANCELLED) {
+      await this.notify(NotificationType.ORDER_CANCELLED, {
+        orderId: existingOrder.id,
+        customerName: existingOrder.customerName,
+        actorName,
+        targetRoles: PASTRY_NOTIFICATION_ROLES,
       });
     }
 

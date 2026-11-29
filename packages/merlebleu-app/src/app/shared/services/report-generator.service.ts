@@ -19,11 +19,17 @@ export class ReportGeneratorService {
     autoTable(doc, {
       startY: 35,
       head: [['Désignation', 'Unité', 'Stock restant']],
-      body: ingredients.map((i) => [
-        capitalizeFirstLetter(i.label),
-        capitalizeFirstLetter(i.unit.label),
-        Number(i.stock).toLocaleString('fr-FR', { maximumFractionDigits: 2 }),
-      ]),
+      body: ingredients.map((i) => {
+        const factor = Number(i.entryUnitFactor);
+        const useEntryUnit = !!i.entryUnit && factor > 0;
+        const unit = useEntryUnit ? i.entryUnit! : i.unit;
+        const stock = useEntryUnit ? Number(i.stock) / factor : Number(i.stock);
+        return [
+          capitalizeFirstLetter(i.label),
+          capitalizeFirstLetter(unit.label),
+          stock.toLocaleString('fr-FR', { maximumFractionDigits: 2 }),
+        ];
+      }),
       styles: { font: 'helvetica' },
       headStyles: { fillColor: [41, 128, 185] },
       columnStyles: { 2: { halign: 'right' } },

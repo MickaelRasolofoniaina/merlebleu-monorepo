@@ -27,11 +27,23 @@ export class NotificationService {
       withCredentials: true,
     });
 
+    // On every (re)connection, resync with the server: notifications created
+    // while the stream was down would otherwise never reach the panel.
+    this.eventSource.onopen = () => {
+      this.loadRecent();
+      this.refreshUnreadCount();
+    };
+
     this.eventSource.onmessage = (event) => {
       const notification = JSON.parse(event.data) as Notification;
       const dto: NotificationDto = { ...notification, isRead: false };
 
-      this.recent.update((list) => [dto, ...list].slice(0, RECENT_LIMIT));
+      this.recent.update((list) =>
+        [dto, ...list.filter((item) => item.id !== dto.id)].slice(
+          0,
+          RECENT_LIMIT,
+        ),
+      );
       this.unreadCount.update((count) => count + 1);
       this.playNotificationSound();
     };

@@ -26,6 +26,12 @@ const NOTIFICATION_TYPE_META: Record<NotificationType, NotificationTypeMeta> = {
     description: (customerName, actorName) =>
       `La commande de ${customerName} a été supprimée par ${actorName}`,
   },
+  [NotificationType.ORDER_CANCELLED]: {
+    title: 'Commande annulée',
+    severity: 'danger',
+    description: (customerName, actorName) =>
+      `La commande de ${customerName} a été annulée par ${actorName}`,
+  },
   [NotificationType.ORDER_READY]: {
     title: 'Commande prête à livrer',
     severity: 'info',

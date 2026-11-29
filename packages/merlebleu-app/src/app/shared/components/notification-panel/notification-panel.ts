@@ -32,6 +32,11 @@ export class NotificationPanelComponent {
 
   @Output() readonly notificationOpened = new EventEmitter<void>();
 
+  protected onMarkAsRead(event: Event, notification: NotificationDto): void {
+    event.stopPropagation();
+    this.notificationService.markAsRead(notification.id).subscribe();
+  }
+
   protected onNotificationClick(notification: NotificationDto): void {
     if (!notification.isRead) {
       this.notificationService.markAsRead(notification.id).subscribe();

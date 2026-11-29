@@ -21,6 +21,7 @@ export class OrderCashTable {
   showEditAction = input(true);
   showDeliverAction = input(true);
   showCompleteAction = input(false);
+  showCancelAction = input(false);
   completingOrderIds = input<Set<string>>(new Set());
 
   pageChange = output<{ first: number; rows: number }>();
@@ -28,6 +29,7 @@ export class OrderCashTable {
   editOrder = output<Order>();
   deliver = output<Order>();
   complete = output<string>();
+  cancelOrder = output<Order>();
 
   protected readonly OrderStatus = OrderStatus;
 
@@ -41,6 +43,14 @@ export class OrderCashTable {
     return (
       this.showCompleteAction() &&
       (order.orderStatus === OrderStatus.TODO || order.orderStatus === OrderStatus.INPROGRESS)
+    );
+  }
+
+  protected canCancel(order: Order): boolean {
+    return (
+      this.showCancelAction() &&
+      order.orderStatus !== OrderStatus.CANCELLED &&
+      order.orderStatus !== OrderStatus.DELIVERED
     );
   }
 

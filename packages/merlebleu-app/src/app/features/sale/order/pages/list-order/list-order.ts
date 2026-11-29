@@ -22,6 +22,8 @@ import { ShopService } from '@features/shop/shop-list/shop.service';
 import { PaymentService } from '@features/sale/payment/payment.service';
 import { DialogModule } from 'primeng/dialog';
 import { Button } from 'primeng/button';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmDialog } from 'primeng/confirmdialog';
 import { CheckboxModule } from 'primeng/checkbox';
 import { BadgeModule } from 'primeng/badge';
 import { InputTextModule } from 'primeng/inputtext';
@@ -56,6 +58,7 @@ type ListOrderDisplayMode = OrderDisplayMode | typeof CALENDAR_VIEW;
     FormsModule,
     PopoverModule,
     Button,
+    ConfirmDialog,
     CheckboxModule,
     BadgeModule,
     InputTextModule,
@@ -72,6 +75,7 @@ type ListOrderDisplayMode = OrderDisplayMode | typeof CALENDAR_VIEW;
   ],
   templateUrl: './list-order.html',
   styleUrl: './list-order.scss',
+  providers: [ConfirmationService],
 })
 export class ListOrder implements OnInit {
   private readonly orderService = inject(OrderService);
@@ -79,6 +83,8 @@ export class ListOrder implements OnInit {
   private readonly paymentService = inject(PaymentService);
   private readonly dashboardService = inject(DashboardService);
   private readonly userPreferencesService = inject(UserPreferencesService);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly messageService = inject(MessageService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -121,6 +127,7 @@ export class ListOrder implements OnInit {
   };
 
   protected includeDelivered = false;
+  protected includeCancelled = false;
 
   protected draft = {
     orderDate: null as Date | null,
@@ -231,6 +238,9 @@ export class ListOrder implements OnInit {
     }
     if (!this.includeDelivered) {
       filterParams['excludeDelivered'] = true;
+    }
+    if (!this.includeCancelled) {
+      filterParams['excludeCancelled'] = true;
     }
 
     this.orderService
@@ -456,6 +466,31 @@ export class ListOrder implements OnInit {
           this.loadStatusCounts();
         },
       });
+  }
+
+  protected confirmCancelOrder(order: Order): void {
+    this.confirmationService.confirm({
+      message: `Annuler la commande de ${order.customerName} ? Cette action est irréversible.`,
+      header: 'Annuler la commande',
+      acceptLabel: 'Oui, annuler',
+      rejectLabel: 'Non',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonProps: { severity: 'contrast' },
+      accept: () => {
+        this.orderService.updateOrderStatus(order.id, OrderStatus.CANCELLED).subscribe({
+          next: () => {
+            this.loadOrders(getPageFromFirstRows(this.first, this.rows), this.rows);
+            this.loadStatusCounts();
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Commande annulée',
+              detail: `La commande de ${order.customerName} a été annulée.`,
+              life: 3000,
+            });
+          },
+        });
+      },
+    });
   }
 
   protected handleOrderSubmit(order: CreateOrderDto | UpdateOrderDto): void {

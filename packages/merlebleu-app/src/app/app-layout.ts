@@ -239,6 +239,11 @@ export class AppLayout implements OnInit, OnDestroy {
     this.notificationService.disconnect();
   }
 
+  protected refreshNotifications(): void {
+    this.notificationService.loadRecent();
+    this.notificationService.refreshUnreadCount();
+  }
+
   toggleSidebar(): void {
     this.sidebarOpen.update((open) => !open);
   }

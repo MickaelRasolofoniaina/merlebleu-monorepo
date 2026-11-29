@@ -43,6 +43,7 @@ export class OrderController {
     @Query('customerName') customerName?: string,
     @Query('status') status?: OrderStatus,
     @Query('excludeDelivered') excludeDelivered?: string,
+    @Query('excludeCancelled') excludeCancelled?: string,
     @Query('shopId') shopId?: string,
   ) {
     const pageNumber = parsePositiveInt(page, 1, 100000);
@@ -55,6 +56,7 @@ export class OrderController {
       customerName,
       status,
       excludeDelivered: excludeDelivered === 'true',
+      excludeCancelled: excludeCancelled === 'true',
       shopId,
     });
   }
