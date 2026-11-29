@@ -7,7 +7,6 @@ import { TooltipModule } from 'primeng/tooltip';
 import { AvatarModule } from 'primeng/avatar';
 import { Button } from 'primeng/button';
 import { Popover } from 'primeng/popover';
-import { OverlayBadge } from 'primeng/overlaybadge';
 import { BadgeModule } from 'primeng/badge';
 import { Router } from '@angular/router';
 import { AuthService } from './shared/services/auth.service';
@@ -45,7 +44,6 @@ interface MenuSection {
     AvatarModule,
     Button,
     Popover,
-    OverlayBadge,
     NotificationPanelComponent,
   ],
   templateUrl: './app-layout.html',
