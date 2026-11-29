@@ -1,0 +1,121 @@
+.chat-shapes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.chat-shape {
+  position: absolute;
+  display: block;
+  will-change: transform;
+}
+
+.chat-shape-circle-lg {
+  width: 320px;
+  height: 320px;
+  top: -100px;
+  left: -100px;
+  border-radius: 50%;
+  background: #2a63cc;
+  animation: chat-drift-a 18s ease-in-out infinite;
+}
+
+.chat-shape-circle-xl {
+  width: 420px;
+  height: 420px;
+  right: -130px;
+  bottom: -150px;
+  border-radius: 50%;
+  background: #143f96;
+  animation: chat-drift-b 22s ease-in-out infinite;
+}
+
+.chat-shape-square-light {
+  width: 140px;
+  height: 140px;
+  top: 12%;
+  right: 10%;
+  border-radius: 30px;
+  background: #5b8def;
+  opacity: 0.55;
+  animation: chat-spin-slow 40s linear infinite;
+}
+
+.chat-shape-square-dark {
+  width: 130px;
+  height: 130px;
+  left: 5%;
+  bottom: 8%;
+  border-radius: 28px;
+  background: #0f1f3d;
+  opacity: 0.55;
+  animation: chat-spin-slow 50s linear infinite reverse;
+}
+
+.chat-shape-dot-light {
+  width: 48px;
+  height: 48px;
+  left: 24%;
+  top: 58%;
+  border-radius: 50%;
+  background: #93b4f0;
+  opacity: 0.6;
+  animation: chat-float 7s ease-in-out infinite;
+}
+
+.chat-shape-dot-white {
+  width: 32px;
+  height: 32px;
+  right: 20%;
+  top: 50%;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.35;
+  animation: chat-float 9s ease-in-out infinite reverse;
+}
+
+@keyframes chat-drift-a {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(50px, 36px) scale(1.08);
+  }
+}
+
+@keyframes chat-drift-b {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-56px, -42px) scale(1.06);
+  }
+}
+
+@keyframes chat-spin-slow {
+  from {
+    transform: rotate(18deg);
+  }
+  to {
+    transform: rotate(378deg);
+  }
+}
+
+@keyframes chat-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-shape {
+    animation: none;
+  }
+}

@@ -26,19 +26,28 @@
           <li class="flex items-center gap-2 text-slate-800 dark:text-slate-100">
             <p-avatar [label]="initials(user.name)" shape="circle" [styleClass]="roleStyle(user.role).avatar" />
             {{ user.name }}
-            <span class="ml-auto rounded px-1.5 py-0.5 text-[10px] font-semibold" [class]="roleStyle(user.role).badge">{{ roleLabel(user.role) }}</span>
           </li>
         }
       </ul>
     }
 
+    <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#1b4fb6] dark:bg-[#0b1630]">
+    <div class="chat-shapes" aria-hidden="true">
+      <span class="chat-shape chat-shape-circle-lg"></span>
+      <span class="chat-shape chat-shape-circle-xl"></span>
+      <span class="chat-shape chat-shape-square-light"></span>
+      <span class="chat-shape chat-shape-square-dark"></span>
+      <span class="chat-shape chat-shape-dot-light"></span>
+      <span class="chat-shape chat-shape-dot-white"></span>
+    </div>
+
     <div
       #scrollArea
-      class="relative flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 py-3"
+      class="relative flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-3"
       (scroll)="onScroll()"
     >
       @if (chatService.isLoadingOlder()) {
-        <div class="flex justify-center py-2 text-xs text-slate-500 dark:text-slate-400" role="status">
+        <div class="flex justify-center py-2 text-xs text-white/80" role="status">
           <i class="pi pi-spin pi-spinner mr-2"></i>Chargement des anciens messages…
         </div>
       }
@@ -47,21 +56,20 @@
         <div class="flex flex-col gap-4" role="status" aria-label="Chargement">
           @for (row of [1, 2, 3]; track row) {
             <div class="flex gap-2">
-              <div class="size-9 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700"></div>
               <div class="flex flex-col gap-1.5">
-                <div class="h-3 w-28 animate-pulse rounded bg-slate-200 dark:bg-slate-700"></div>
-                <div class="h-10 w-56 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800"></div>
+                <div class="h-3 w-28 animate-pulse rounded bg-white/40"></div>
+                <div class="h-10 w-56 animate-pulse rounded-2xl bg-white/30"></div>
               </div>
             </div>
           }
         </div>
       } @else if (items().length === 0) {
         <div class="m-auto flex max-w-xs flex-col items-center gap-2 text-center">
-          <div class="flex size-14 items-center justify-center rounded-full bg-blue-50 text-blue-500 dark:bg-blue-950">
+          <div class="flex size-14 items-center justify-center rounded-full bg-white text-blue-600">
             <i class="pi pi-comments text-2xl"></i>
           </div>
-          <p class="m-0 font-semibold text-slate-900 dark:text-white">Aucun message pour l'instant</p>
-          <p class="m-0 text-sm text-slate-500 dark:text-slate-400">
+          <p class="m-0 font-semibold text-white">Aucun message pour l'instant</p>
+          <p class="m-0 text-sm text-white/80">
             Écrivez le premier message pour lancer la discussion avec l'équipe.
           </p>
         </div>
@@ -69,51 +77,44 @@
 
       @for (item of items(); track item.key) {
         @if (item.kind === 'separator') {
-          <div class="my-2 flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>
-            <span class="first-letter:uppercase">{{ item.label }}</span>
-            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>
+          <div class="my-2 flex justify-center">
+            <span class="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-slate-700 first-letter:uppercase dark:bg-slate-800/80 dark:text-slate-200">{{ item.label }}</span>
           </div>
         } @else if (item.own) {
           <div class="flex justify-end" [class]="item.showHeader ? 'mt-2' : ''">
             <div class="flex min-w-0 max-w-[85%] flex-col items-end">
               <div
-                class="w-fit whitespace-pre-wrap break-words rounded-2xl bg-blue-500 px-3 py-2 text-sm text-white"
+                class="w-fit rounded-2xl rounded-tr-sm bg-[#d9fdd3] px-3 pb-1.5 pt-2 text-sm text-slate-900 shadow-sm dark:bg-emerald-800 dark:text-white"
                 [class]="item.message.status === 'sent' ? '' : 'opacity-60'"
               >
-                {{ item.message.content }}
+                <div class="whitespace-pre-wrap break-words">{{ item.message.content }}</div>
+                <div class="mt-0.5 flex items-center justify-end gap-1 text-[11px] text-slate-600 dark:text-emerald-100">
+                  {{ formatTime(item.message.createdAt) }}
+                  @if (item.message.status === 'sent') {
+                    <i class="pi pi-check text-[10px] text-emerald-700 dark:text-emerald-200" aria-hidden="true"></i>
+                  }
+                </div>
               </div>
-              @if (item.showHeader) {
-                <span class="mt-0.5 text-xs text-slate-400">{{ formatTime(item.message.createdAt) }}</span>
-              }
               @if (item.message.status === 'failed') {
-                <div class="mt-1 flex items-center gap-2 text-xs text-red-600 dark:text-red-400" role="alert">
+                <div class="mt-1 flex items-center gap-2 rounded-lg bg-white px-2 py-1 text-xs text-red-700" role="alert">
                   <span>Échec de l'envoi.</span>
-                  <button type="button" class="cursor-pointer rounded border border-red-300 bg-transparent px-2 py-0.5 font-medium text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950" (click)="chatService.retry(item.message.id)">Réessayer</button>
-                  <button type="button" class="cursor-pointer border-0 bg-transparent text-slate-500 underline dark:text-slate-400" (click)="chatService.discard(item.message.id)">Supprimer</button>
+                  <button type="button" class="cursor-pointer rounded border border-red-300 bg-transparent px-2 py-0.5 font-medium text-red-700 hover:bg-red-50" (click)="chatService.retry(item.message.id)">Réessayer</button>
+                  <button type="button" class="cursor-pointer border-0 bg-transparent text-slate-600 underline" (click)="chatService.discard(item.message.id)">Supprimer</button>
                 </div>
               } @else if (item.message.status === 'sending') {
-                <span class="mt-0.5 text-[11px] text-slate-400">Envoi…</span>
+                <span class="mt-0.5 text-[11px] text-white/80">Envoi…</span>
               }
             </div>
           </div>
         } @else {
           <div class="flex gap-2" [class]="item.showHeader ? 'mt-2' : ''">
-            @if (item.showHeader) {
-              <p-avatar [label]="initials(item.message.authorName)" shape="circle" size="large" [styleClass]="roleStyle(item.message.authorRole).avatar + ' shrink-0'" />
-            } @else {
-              <div class="w-12 shrink-0"></div>
-            }
             <div class="min-w-0 max-w-[85%]">
               @if (item.showHeader) {
-                <div class="flex flex-wrap items-baseline gap-2">
-                  <span class="text-sm font-semibold text-slate-900 dark:text-white">{{ item.message.authorName }}</span>
-                  <span class="rounded px-1.5 py-0.5 text-[10px] font-semibold" [class]="roleStyle(item.message.authorRole).badge">{{ roleLabel(item.message.authorRole) }}</span>
-                  <span class="text-xs text-slate-400">{{ formatTime(item.message.createdAt) }}</span>
-                </div>
+                <div class="ml-3 text-xs font-bold text-white">{{ item.message.authorName }}</div>
               }
-              <div class="mt-0.5 w-fit whitespace-pre-wrap break-words rounded-2xl bg-slate-100 px-3 py-2 text-sm text-slate-900 dark:bg-slate-700 dark:text-slate-100">
-                {{ item.message.content }}
+              <div class="mt-0.5 w-fit rounded-2xl rounded-tl-sm bg-white px-3 pb-1.5 pt-2 text-sm text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white">
+                <div class="whitespace-pre-wrap break-words">{{ item.message.content }}</div>
+                <div class="mt-0.5 text-right text-[11px] text-slate-500 dark:text-slate-300">{{ formatTime(item.message.createdAt) }}</div>
               </div>
             </div>
           </div>
@@ -135,7 +136,7 @@
       </div>
     }
 
-    <form class="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700" (submit)="$event.preventDefault(); send()">
+    <form class="relative flex items-end gap-2 p-3" (submit)="$event.preventDefault(); send()">
       <label for="chat-message" class="sr-only">Votre message</label>
       <textarea
         id="chat-message"
@@ -151,9 +152,10 @@
       ></textarea>
       <p-button type="submit" label="Envoyer" icon="pi pi-send" [disabled]="!canSend()" />
     </form>
-    <p class="m-0 px-4 pb-2 text-[11px] text-slate-400">
+    <p class="relative m-0 px-4 pb-2 text-[11px] text-white/80">
       <span class="hidden sm:inline">Entrée pour envoyer · Maj+Entrée pour un saut de ligne · </span>{{ draft().length }} / {{ maxLength }}
     </p>
+    </div>
   </section>
 
   <aside class="hidden w-60 shrink-0 flex-col border-l border-slate-200 bg-slate-50 lg:flex dark:border-slate-700 dark:bg-slate-900" aria-label="Utilisateurs en ligne">
@@ -174,7 +176,6 @@
                 <span class="text-xs font-normal text-slate-400">(vous)</span>
               }
             </div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ roleLabel(user.role) }}</div>
           </div>
         </li>
       }

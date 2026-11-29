@@ -15,7 +15,6 @@ import { AvatarModule } from 'primeng/avatar';
 import { Textarea } from 'primeng/textarea';
 import { CHAT_MESSAGE_MAX_LENGTH, ChatMessage, UserRole } from '@merlebleu/shared';
 import { CurrentUserService } from '../../shared/services/current-user.service';
-import { getUserRoleLabel } from '../../shared/utils/user-role';
 import { ChatMessageView, ChatService } from './chat.service';
 
 type ChatItem =
@@ -44,6 +43,7 @@ const ROLE_STYLES: Record<UserRole, { badge: string; avatar: string }> = {
   selector: 'app-chat',
   imports: [Button, AvatarModule, Textarea],
   templateUrl: './chat.html',
+  styleUrl: './chat.scss',
 })
 export class Chat implements OnInit, OnDestroy {
   protected readonly chatService = inject(ChatService);
@@ -186,10 +186,6 @@ export class Chat implements OnInit, OnDestroy {
 
   protected isMe(userId: string): boolean {
     return userId === this.currentUserService.user()?.id;
-  }
-
-  protected roleLabel(role: UserRole): string {
-    return getUserRoleLabel(role);
   }
 
   protected roleStyle(role: UserRole): { badge: string; avatar: string } {
