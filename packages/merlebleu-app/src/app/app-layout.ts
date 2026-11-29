@@ -13,6 +13,7 @@ import { AuthService } from './shared/services/auth.service';
 import { ThemeService } from './shared/services/theme.service';
 import { NotificationService } from './shared/services/notification.service';
 import { MenuCounterService } from './shared/services/menu-counter.service';
+import { ChatService } from './features/chat/chat.service';
 import { NotificationPanelComponent } from './shared/components/notification-panel/notification-panel';
 
 interface MenuEntry {
@@ -54,6 +55,7 @@ export class AppLayout implements OnInit, OnDestroy {
   protected readonly themeService = inject(ThemeService);
   protected readonly notificationService = inject(NotificationService);
   protected readonly menuCounterService = inject(MenuCounterService);
+  protected readonly chatService = inject(ChatService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly sidebarOpen = signal(true);
   protected readonly name = signal('');
@@ -217,6 +219,9 @@ export class AppLayout implements OnInit, OnDestroy {
     this.notificationService.loadRecent();
     this.notificationService.refreshUnreadCount();
 
+    this.chatService.connect();
+    this.chatService.refreshUnreadCount();
+
     this.syncSectionWithUrl(this.router.url);
 
     // counters change when orders are updated on any page, so refresh on each navigation
@@ -237,6 +242,7 @@ export class AppLayout implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.notificationService.disconnect();
+    this.chatService.disconnect();
   }
 
   protected refreshNotifications(): void {

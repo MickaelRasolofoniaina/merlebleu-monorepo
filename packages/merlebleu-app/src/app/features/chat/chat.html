@@ -1,0 +1,183 @@
+<div class="flex h-[calc(100vh-8.5rem)] min-h-96 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+  <section class="flex min-w-0 flex-1 flex-col" aria-label="Salon commun">
+    <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+      <div>
+        <h2 class="m-0 text-base font-semibold text-slate-900 dark:text-white">Salon commun</h2>
+        <p class="m-0 text-xs text-slate-500 dark:text-slate-400">
+          Tous les utilisateurs connectés ·
+          <span class="text-green-600 dark:text-green-400">{{ chatService.onlineUsers().length }} en ligne</span>
+        </p>
+      </div>
+      <p-button
+        class="lg:hidden"
+        [label]="'En ligne (' + chatService.onlineUsers().length + ')'"
+        icon="pi pi-circle-fill"
+        severity="secondary"
+        [outlined]="true"
+        size="small"
+        [attr.aria-expanded]="showOnline()"
+        (onClick)="toggleOnline()"
+      />
+    </div>
+
+    @if (showOnline()) {
+      <ul class="m-0 flex list-none flex-col gap-2 border-b border-slate-200 bg-slate-50 p-3 text-sm lg:hidden dark:border-slate-700 dark:bg-slate-900">
+        @for (user of chatService.onlineUsers(); track user.id) {
+          <li class="flex items-center gap-2 text-slate-800 dark:text-slate-100">
+            <p-avatar [label]="initials(user.name)" shape="circle" [styleClass]="roleStyle(user.role).avatar" />
+            {{ user.name }}
+            <span class="ml-auto rounded px-1.5 py-0.5 text-[10px] font-semibold" [class]="roleStyle(user.role).badge">{{ roleLabel(user.role) }}</span>
+          </li>
+        }
+      </ul>
+    }
+
+    <div
+      #scrollArea
+      class="relative flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 py-3"
+      (scroll)="onScroll()"
+    >
+      @if (chatService.isLoadingOlder()) {
+        <div class="flex justify-center py-2 text-xs text-slate-500 dark:text-slate-400" role="status">
+          <i class="pi pi-spin pi-spinner mr-2"></i>Chargement des anciens messages…
+        </div>
+      }
+
+      @if (chatService.isLoading()) {
+        <div class="flex flex-col gap-4" role="status" aria-label="Chargement">
+          @for (row of [1, 2, 3]; track row) {
+            <div class="flex gap-2">
+              <div class="size-9 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700"></div>
+              <div class="flex flex-col gap-1.5">
+                <div class="h-3 w-28 animate-pulse rounded bg-slate-200 dark:bg-slate-700"></div>
+                <div class="h-10 w-56 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800"></div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (items().length === 0) {
+        <div class="m-auto flex max-w-xs flex-col items-center gap-2 text-center">
+          <div class="flex size-14 items-center justify-center rounded-full bg-blue-50 text-blue-500 dark:bg-blue-950">
+            <i class="pi pi-comments text-2xl"></i>
+          </div>
+          <p class="m-0 font-semibold text-slate-900 dark:text-white">Aucun message pour l'instant</p>
+          <p class="m-0 text-sm text-slate-500 dark:text-slate-400">
+            Écrivez le premier message pour lancer la discussion avec l'équipe.
+          </p>
+        </div>
+      }
+
+      @for (item of items(); track item.key) {
+        @if (item.kind === 'separator') {
+          <div class="my-2 flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>
+            <span class="first-letter:uppercase">{{ item.label }}</span>
+            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>
+          </div>
+        } @else if (item.own) {
+          <div class="flex justify-end" [class]="item.showHeader ? 'mt-2' : ''">
+            <div class="flex min-w-0 max-w-[85%] flex-col items-end">
+              <div
+                class="w-fit whitespace-pre-wrap break-words rounded-2xl bg-blue-500 px-3 py-2 text-sm text-white"
+                [class]="item.message.status === 'sent' ? '' : 'opacity-60'"
+              >
+                {{ item.message.content }}
+              </div>
+              @if (item.showHeader) {
+                <span class="mt-0.5 text-xs text-slate-400">{{ formatTime(item.message.createdAt) }}</span>
+              }
+              @if (item.message.status === 'failed') {
+                <div class="mt-1 flex items-center gap-2 text-xs text-red-600 dark:text-red-400" role="alert">
+                  <span>Échec de l'envoi.</span>
+                  <button type="button" class="cursor-pointer rounded border border-red-300 bg-transparent px-2 py-0.5 font-medium text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950" (click)="chatService.retry(item.message.id)">Réessayer</button>
+                  <button type="button" class="cursor-pointer border-0 bg-transparent text-slate-500 underline dark:text-slate-400" (click)="chatService.discard(item.message.id)">Supprimer</button>
+                </div>
+              } @else if (item.message.status === 'sending') {
+                <span class="mt-0.5 text-[11px] text-slate-400">Envoi…</span>
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="flex gap-2" [class]="item.showHeader ? 'mt-2' : ''">
+            @if (item.showHeader) {
+              <p-avatar [label]="initials(item.message.authorName)" shape="circle" size="large" [styleClass]="roleStyle(item.message.authorRole).avatar + ' shrink-0'" />
+            } @else {
+              <div class="w-12 shrink-0"></div>
+            }
+            <div class="min-w-0 max-w-[85%]">
+              @if (item.showHeader) {
+                <div class="flex flex-wrap items-baseline gap-2">
+                  <span class="text-sm font-semibold text-slate-900 dark:text-white">{{ item.message.authorName }}</span>
+                  <span class="rounded px-1.5 py-0.5 text-[10px] font-semibold" [class]="roleStyle(item.message.authorRole).badge">{{ roleLabel(item.message.authorRole) }}</span>
+                  <span class="text-xs text-slate-400">{{ formatTime(item.message.createdAt) }}</span>
+                </div>
+              }
+              <div class="mt-0.5 w-fit whitespace-pre-wrap break-words rounded-2xl bg-slate-100 px-3 py-2 text-sm text-slate-900 dark:bg-slate-700 dark:text-slate-100">
+                {{ item.message.content }}
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    @if (newMessagesCount() > 0) {
+      <div class="relative">
+        <div class="absolute bottom-2 left-0 right-0 flex justify-center">
+          <p-button
+            [label]="'↓ ' + newMessagesCount() + (newMessagesCount() > 1 ? ' nouveaux messages' : ' nouveau message')"
+            size="small"
+            severity="contrast"
+            [rounded]="true"
+            (onClick)="scrollToBottom()"
+          />
+        </div>
+      </div>
+    }
+
+    <form class="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700" (submit)="$event.preventDefault(); send()">
+      <label for="chat-message" class="sr-only">Votre message</label>
+      <textarea
+        id="chat-message"
+        pTextarea
+        class="max-h-28 min-h-[42px] flex-1 resize-none"
+        rows="1"
+        [autoResize]="true"
+        [attr.maxlength]="maxLength"
+        placeholder="Écrire un message…"
+        [value]="draft()"
+        (input)="draft.set($any($event.target).value)"
+        (keydown.enter)="onEnter($event)"
+      ></textarea>
+      <p-button type="submit" label="Envoyer" icon="pi pi-send" [disabled]="!canSend()" />
+    </form>
+    <p class="m-0 px-4 pb-2 text-[11px] text-slate-400">
+      <span class="hidden sm:inline">Entrée pour envoyer · Maj+Entrée pour un saut de ligne · </span>{{ draft().length }} / {{ maxLength }}
+    </p>
+  </section>
+
+  <aside class="hidden w-60 shrink-0 flex-col border-l border-slate-200 bg-slate-50 lg:flex dark:border-slate-700 dark:bg-slate-900" aria-label="Utilisateurs en ligne">
+    <h3 class="m-0 px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      En ligne · {{ chatService.onlineUsers().length }}
+    </h3>
+    <ul class="m-0 flex list-none flex-col gap-1 overflow-y-auto p-2 text-sm">
+      @for (user of chatService.onlineUsers(); track user.id) {
+        <li class="flex items-center gap-2 rounded-lg px-2 py-1.5">
+          <span class="relative inline-flex">
+            <p-avatar [label]="initials(user.name)" shape="circle" [styleClass]="roleStyle(user.role).avatar" />
+            <span class="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-slate-50 bg-green-500 dark:border-slate-900"></span>
+          </span>
+          <div class="min-w-0">
+            <div class="truncate font-medium text-slate-900 dark:text-white">
+              {{ user.name }}
+              @if (isMe(user.id)) {
+                <span class="text-xs font-normal text-slate-400">(vous)</span>
+              }
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ roleLabel(user.role) }}</div>
+          </div>
+        </li>
+      }
+    </ul>
+  </aside>
+</div>
