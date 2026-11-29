@@ -151,11 +151,11 @@ export class AppLayout implements OnInit, OnDestroy {
     },
     {
       id: 'inventory',
-      label: 'Article',
-      shortLabel: 'Article',
+      label: 'Catalogue',
+      shortLabel: 'Catalogue',
       icon: 'pi pi-box',
       prefixes: ['/inventory'],
-      items: [{ label: 'Articles', icon: 'pi pi-box', routerLink: ['/inventory/item'] }],
+      items: [{ label: 'Article', icon: 'pi pi-box', routerLink: ['/inventory/item'] }],
     },
     {
       id: 'settings',
