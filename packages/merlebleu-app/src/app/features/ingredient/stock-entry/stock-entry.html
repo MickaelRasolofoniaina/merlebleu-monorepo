@@ -1,0 +1,147 @@
+<div class="mb-4">
+  <h2 class="text-2xl font-bold">Entrée de stock</h2>
+  <div class="text-sm text-slate-500 dark:text-slate-400">
+    Ajoute des quantités au stock. Aucun impact sur la trésorerie.
+  </div>
+</div>
+
+<div class="mb-6">
+  <mb-stock-entry-batch
+    [ingredients]="ingredients()"
+    [isSubmitting]="isSaving()"
+    (batchSubmit)="addEntries($event)"
+  />
+</div>
+
+<div class="flex flex-wrap gap-3 items-center mb-4">
+  <h3 class="mr-auto text-lg font-semibold">Historique des entrées</h3>
+  <p-datepicker
+    [(ngModel)]="filterEntryDate"
+    dateFormat="dd/mm/yy"
+    placeholder="Filtrer par date"
+    [showIcon]="true"
+    [showClear]="true"
+    (onSelect)="onDateFilter()"
+    (onClear)="onDateFilter()"
+    class="w-52"
+  />
+  <input
+    type="text"
+    pInputText
+    placeholder="Rechercher par libellé..."
+    (input)="onSearchChange($event.target.value)"
+    class="w-64"
+  />
+</div>
+
+<p-table
+  [value]="entries()"
+  [loading]="isLoading()"
+  [tableStyle]="{ 'min-width': '60rem' }"
+  [stripedRows]="true"
+  [lazy]="true"
+  [paginator]="true"
+  [rows]="rows"
+  [totalRecords]="totalRecords()"
+  [first]="first()"
+  (onPage)="onTablePage($event)"
+>
+  <ng-template #header>
+    <tr>
+      <th>Date</th>
+      <th>Libellé</th>
+      <th class="text-right!">Quantité saisie</th>
+      <th class="text-right!">Ajouté au stock</th>
+      <th style="width: 12rem" class="text-center!">Actions</th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-entry>
+    <tr>
+      <td>{{ entry.entryDate | date: 'dd/MM/yyyy' }}</td>
+      <td>{{ capitalizeFirstLetter(entry.ingredient.label) }}</td>
+      <td class="text-right!">{{ enteredText(entry) }}</td>
+      <td [class]="isConverted(entry) ? 'text-right! font-semibold' : 'text-right! text-slate-500 dark:text-slate-400'">
+        {{ storedText(entry) }}
+      </td>
+      <td class="text-center!">
+        <p-button
+          icon="pi pi-pencil"
+          size="small"
+          severity="warn"
+          class="mr-2"
+          ariaLabel="Modifier"
+          (onClick)="openEditModal(entry)"
+        />
+        <p-button
+          icon="pi pi-trash"
+          size="small"
+          severity="danger"
+          ariaLabel="Supprimer"
+          (onClick)="openDeleteModal(entry)"
+        />
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="5" class="text-center! text-slate-500 dark:text-slate-400">
+        Aucune entrée de stock.
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<!-- Edit Modal -->
+<p-dialog
+  [(visible)]="showEditModal"
+  [modal]="true"
+  [style]="{ width: '450px' }"
+  header="Modifier une entrée"
+  (onHide)="closeEditModal()"
+>
+  <mb-stock-entry-form
+    [formId]="'edit-stock-entry-form'"
+    [itemData]="editDto"
+    [ingredients]="ingredients()"
+    [enteredUnitLabel]="selectedEntry?.enteredUnitLabel ?? null"
+    [conversionFactor]="selectedEntry?.conversionFactor ?? null"
+    (itemSubmit)="selectedEntry && editEntry(selectedEntry.id, $event)"
+  />
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button label="Annuler" severity="contrast" (onClick)="closeEditModal()" />
+      <button pButton type="submit" form="edit-stock-entry-form">Enregistrer</button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Delete Confirmation Modal -->
+<p-dialog
+  [(visible)]="showDeleteModal"
+  [modal]="true"
+  [style]="{ width: '450px' }"
+  header="Confirmer la suppression"
+  (onHide)="closeDeleteModal()"
+>
+  <div class="flex flex-col gap-4">
+    <p>
+      Supprimer l'entrée de
+      <strong>{{ selectedEntry?.ingredient?.label }}</strong>
+      du {{ selectedEntry?.entryDate | date: 'dd/MM/yyyy' }} (@if (selectedEntry && isConverted(selectedEntry)) {
+        {{ enteredText(selectedEntry) }}, soit
+      }
+      {{ selectedEntry ? storedText(selectedEntry) : '' }}) ? Le stock de cet ingrédient sera réduit de
+      <strong>{{ selectedEntry ? storedText(selectedEntry) : '' }}</strong>.
+    </p>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button label="Annuler" severity="contrast" (onClick)="closeDeleteModal()" />
+      <p-button
+        label="Supprimer"
+        severity="danger"
+        (onClick)="selectedEntry && deleteEntry(selectedEntry.id)"
+      />
+    </div>
+  </ng-template>
+</p-dialog>

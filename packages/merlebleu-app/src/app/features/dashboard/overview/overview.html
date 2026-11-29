@@ -1,0 +1,45 @@
+<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h2 class="text-2xl font-bold">Pilotage</h2>
+    <p class="text-sm text-slate-500 dark:text-slate-400">
+      Vue d'ensemble de l'activité · {{ periodLabel() }} comparé à {{ previousLabel() }}
+    </p>
+  </div>
+  <period-selector [(selection)]="selection" />
+</div>
+
+<p-tabs [value]="tab()" (valueChange)="onTabChange($event)" [scrollable]="true">
+  <p-tablist>
+    <p-tab value="summary">Synthèse</p-tab>
+    <p-tab value="sales">Ventes</p-tab>
+    @if (canSeeFinance()) {
+    <p-tab value="finance">Finance</p-tab>
+    <p-tab value="production">Production et stocks</p-tab>
+    }
+  </p-tablist>
+  <p-tabpanels>
+    <!-- a tab only loads its data once it is opened -->
+    <p-tabpanel value="summary">
+      @if (tab() === 'summary') {
+      <overview-summary [query]="query()" [periodLabel]="periodLabel()" [previousLabel]="previousLabel()" />
+      }
+    </p-tabpanel>
+    <p-tabpanel value="sales">
+      @if (tab() === 'sales') {
+      <overview-sales [query]="query()" />
+      }
+    </p-tabpanel>
+    @if (canSeeFinance()) {
+    <p-tabpanel value="finance">
+      @if (tab() === 'finance') {
+      <overview-finance [query]="query()" />
+      }
+    </p-tabpanel>
+    <p-tabpanel value="production">
+      @if (tab() === 'production') {
+      <overview-production [query]="query()" />
+      }
+    </p-tabpanel>
+    }
+  </p-tabpanels>
+</p-tabs>

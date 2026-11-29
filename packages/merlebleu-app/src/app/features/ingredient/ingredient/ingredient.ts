@@ -1,13 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import {
   CreateIngredientDto,
-  DEFAULT_PAGE_SIZE,
   Ingredient,
-  IngredientCategory,
   IngredientUnit,
   UpdateIngredientDto,
 } from '@merlebleu/shared';
-import { IngredientCategoryService } from '../category/category.service';
 import { IngredientUnitService } from '../unit/unit.service';
 import { IngredientService } from './ingredient.service';
 import { IngredientFormComponent } from './components/ingredient-form/ingredient-form.component';
@@ -18,7 +16,6 @@ import { Dialog } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { getPageFromFirstRows } from '@shared/utils/pagination';
-import { formatUnitPrice } from '@shared/utils/number';
 import { capitalizeFirstLetter } from '@shared/utils/text';
 import { finalize } from 'rxjs';
 
@@ -26,8 +23,9 @@ import { finalize } from 'rxjs';
   selector: 'mb-ingredient-list',
   templateUrl: './ingredient.html',
   styleUrls: ['./ingredient.scss'],
-  providers: [IngredientService, IngredientCategoryService, IngredientUnitService],
+  providers: [IngredientService, IngredientUnitService],
   imports: [
+    DecimalPipe,
     ButtonModule,
     TableModule,
     Dialog,
@@ -39,33 +37,27 @@ import { finalize } from 'rxjs';
 })
 export class IngredientListComponent implements OnInit {
   readonly capitalizeFirstLetter = capitalizeFirstLetter;
-  readonly formatUnitPrice = formatUnitPrice;
 
   ingredients = signal<Ingredient[]>([]);
-  categories = signal<IngredientCategory[]>([]);
   units = signal<IngredientUnit[]>([]);
   isLoading = signal(false);
   totalRecords = signal(0);
   page = signal(1);
   first = signal(0);
-  rows = DEFAULT_PAGE_SIZE;
+  rows = 10;
 
   searchLabel = '';
-  filterCategoryId: string | null = null;
   filterUnitId: string | null = null;
 
-  showModal = false;
-  showEditModal = false;
   showDeleteModal = false;
   selectedIngredient: Ingredient | null = null;
+  ingredientToDelete: Ingredient | null = null;
   editDto: UpdateIngredientDto | null = null;
 
   private ingredientService = inject(IngredientService);
-  private categoryService = inject(IngredientCategoryService);
   private unitService = inject(IngredientUnitService);
 
   ngOnInit() {
-    this.categoryService.getAll().subscribe((data) => this.categories.set(data));
     this.unitService.getAll().subscribe((data) => this.units.set(data));
     this.fetchIngredients();
   }
@@ -73,7 +65,6 @@ export class IngredientListComponent implements OnInit {
   private buildFilters() {
     return {
       labelContains: this.searchLabel || undefined,
-      categoryId: this.filterCategoryId || undefined,
       unitId: this.filterUnitId || undefined,
     };
   }
@@ -102,12 +93,6 @@ export class IngredientListComponent implements OnInit {
     this.fetchIngredients();
   }
 
-  onCategoryFilter() {
-    this.page.set(1);
-    this.first.set(0);
-    this.fetchIngredients();
-  }
-
   onUnitFilter() {
     this.page.set(1);
     this.first.set(0);
@@ -124,58 +109,61 @@ export class IngredientListComponent implements OnInit {
   toDto(ingredient: Ingredient): UpdateIngredientDto {
     return {
       label: ingredient.label,
-      categoryId: ingredient.category.id,
       unitId: ingredient.unit.id,
-      unitPrice: ingredient.unitPrice,
+      entryUnitId: ingredient.entryUnit?.id ?? null,
+      entryUnitFactor:
+        ingredient.entryUnitFactor != null ? Number(ingredient.entryUnitFactor) : null,
+      defaultPaymentMethodId: ingredient.defaultPaymentMethod?.id ?? null,
     };
   }
 
-  openAddModal() {
-    this.showModal = true;
-  }
-
-  openEditModal(ingredient: Ingredient) {
+  openEditPanel(ingredient: Ingredient) {
     this.selectedIngredient = ingredient;
     this.editDto = this.toDto(ingredient);
-    this.showEditModal = true;
   }
 
-  openDeleteModal(ingredient: Ingredient) {
-    this.selectedIngredient = ingredient;
-    this.showDeleteModal = true;
-  }
-
-  closeAddModal() {
-    this.showModal = false;
-  }
-
-  closeEditModal() {
-    this.showEditModal = false;
+  /** Leaves edit mode and goes back to the "create" form. */
+  closeEditPanel() {
     this.selectedIngredient = null;
     this.editDto = null;
   }
 
+  openDeleteModal(ingredient: Ingredient) {
+    this.ingredientToDelete = ingredient;
+    this.showDeleteModal = true;
+  }
+
   closeDeleteModal() {
     this.showDeleteModal = false;
-    this.selectedIngredient = null;
+    this.ingredientToDelete = null;
+  }
+
+  onFormSubmit(dto: CreateIngredientDto | UpdateIngredientDto) {
+    if (this.selectedIngredient) {
+      this.editIngredient(this.selectedIngredient.id, dto);
+    } else {
+      this.addIngredient(dto as CreateIngredientDto);
+    }
   }
 
   addIngredient(dto: CreateIngredientDto) {
     this.ingredientService.addIngredient(dto).subscribe(() => {
-      this.closeAddModal();
       this.fetchIngredients();
     });
   }
 
   editIngredient(id: string, dto: UpdateIngredientDto) {
     this.ingredientService.editIngredient(id, dto).subscribe(() => {
-      this.closeEditModal();
+      this.closeEditPanel();
       this.fetchIngredients();
     });
   }
 
   deleteIngredient(id: string) {
     this.ingredientService.deleteIngredient(id).subscribe(() => {
+      if (this.selectedIngredient?.id === id) {
+        this.closeEditPanel();
+      }
       this.closeDeleteModal();
       this.fetchIngredients();
     });

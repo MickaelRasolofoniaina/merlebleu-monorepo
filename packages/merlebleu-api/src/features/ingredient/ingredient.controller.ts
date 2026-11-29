@@ -12,6 +12,8 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
+import { UserRole } from '@merlebleu/shared';
+import { Roles } from '@shared/auth/roles';
 import { IngredientService } from './ingredient.service';
 import {
   CreateIngredientDto,
@@ -19,24 +21,22 @@ import {
   UpdateIngredientStockDto,
 } from './ingredient.dto';
 
+@Roles(UserRole.ADMIN, UserRole.PASTRY_CHEF)
 @Controller('ingredient')
 export class IngredientController {
   constructor(private readonly ingredientService: IngredientService) {}
 
   @Get()
   @ApiQuery({ name: 'labelContains', required: false, type: String })
-  @ApiQuery({ name: 'categoryId', required: false, type: String })
   @ApiQuery({ name: 'unitId', required: false, type: String })
   findIngredients(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number,
     @Query('labelContains') labelContains?: string,
-    @Query('categoryId') categoryId?: string,
     @Query('unitId') unitId?: string,
   ) {
     return this.ingredientService.findIngredients(page, limit, {
       labelContains,
-      categoryId,
       unitId,
     });
   }

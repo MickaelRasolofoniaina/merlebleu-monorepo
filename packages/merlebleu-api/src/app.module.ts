@@ -7,6 +7,10 @@ import { SaleModule } from './features/sale/sale.module';
 import { IdentityModule } from './features/identity/identity.module';
 import { ItemModule } from './features/inventory/item/item.module';
 import { IngredientModule } from './features/ingredient/ingredient.module';
+import { ShopModule } from './features/shop/shop.module';
+import { NotificationModule } from './features/notification/notification.module';
+import { ExpenseModule } from './features/expense/expense.module';
+import { TreasuryModule } from './features/treasury/treasury.module';
 
 @Module({
   imports: [
@@ -31,6 +35,10 @@ import { IngredientModule } from './features/ingredient/ingredient.module';
     IdentityModule,
     ItemModule,
     IngredientModule,
+    ShopModule,
+    NotificationModule,
+    ExpenseModule,
+    TreasuryModule,
   ],
   controllers: [AppController],
   providers: [AppService],

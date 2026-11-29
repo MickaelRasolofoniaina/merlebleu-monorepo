@@ -5,6 +5,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { OrderSchema, OrderItemSchema } from './order.entity';
 import { PaymentMethodSchema } from '../payment/payment.entity';
 import { PaymentService } from '../payment/payment.service';
+import { ShopSchema } from '../../shop/shop.entity';
+import { ShopService } from '../../shop/shop.service';
+import { NotificationModule } from '../../notification/notification.module';
+import { PeriodLockModule } from '../../treasury/period-lock/period-lock.module';
 
 @Module({
   imports: [
@@ -12,9 +16,12 @@ import { PaymentService } from '../payment/payment.service';
       OrderSchema,
       OrderItemSchema,
       PaymentMethodSchema,
+      ShopSchema,
     ]),
+    NotificationModule,
+    PeriodLockModule,
   ],
   controllers: [OrderController],
-  providers: [OrderService, PaymentService],
+  providers: [OrderService, PaymentService, ShopService],
 })
 export class OrderModule {}
