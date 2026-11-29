@@ -11,6 +11,7 @@ import { ShopModule } from './features/shop/shop.module';
 import { NotificationModule } from './features/notification/notification.module';
 import { ExpenseModule } from './features/expense/expense.module';
 import { TreasuryModule } from './features/treasury/treasury.module';
+import { ChatModule } from './features/chat/chat.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { TreasuryModule } from './features/treasury/treasury.module';
     NotificationModule,
     ExpenseModule,
     TreasuryModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [AppService],

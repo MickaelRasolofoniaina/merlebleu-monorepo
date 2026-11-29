@@ -45,11 +45,11 @@ export class NotificationService {
         ),
       );
       this.unreadCount.update((count) => count + 1);
-      this.playNotificationSound();
+      this.playSound();
     };
   }
 
-  private playNotificationSound(): void {
+  playSound(): void {
     try {
       this.audioContext ??= new AudioContext();
 

@@ -61,6 +61,10 @@ export const routes: Routes = [
           import('./features/shop/shop.routes').then((m) => m.SHOP_ROUTES),
       },
       {
+        path: 'chat',
+        loadChildren: () => import('./features/chat/chat.routes').then((m) => m.CHAT_ROUTES),
+      },
+      {
         path: 'forbidden',
         loadComponent: () => import('./features/forbidden/forbidden').then((m) => m.Forbidden),
       },
