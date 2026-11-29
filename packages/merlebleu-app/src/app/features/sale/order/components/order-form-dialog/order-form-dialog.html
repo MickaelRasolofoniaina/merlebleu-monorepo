@@ -4,6 +4,7 @@
   [style]="{ width: '80rem' }"
   [header]="header"
   [maximizable]="true"
+  (onHide)="resetForm()"
 >
   <order-form
     [orderData]="orderData()"

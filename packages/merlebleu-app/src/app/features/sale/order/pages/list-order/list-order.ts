@@ -407,7 +407,9 @@ export class ListOrder implements OnInit {
   }
 
   protected openAddOrder(): void {
-    void this.router.navigate(['/sale/order/add']);
+    this.editingOrderId = null;
+    this.editingOrder = undefined;
+    this.displayOrderFormDialog = true;
   }
 
   protected openEditOrder(order: Order): void {
