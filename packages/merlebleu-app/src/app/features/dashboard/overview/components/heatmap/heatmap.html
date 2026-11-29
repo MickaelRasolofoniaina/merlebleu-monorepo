@@ -1,0 +1,24 @@
+<div class="overflow-x-auto">
+  <div class="grid min-w-[420px] grid-cols-[3rem_repeat(5,1fr)] gap-1">
+    <div></div>
+    @for (slot of slots; track slot) {
+    <div class="text-center text-xs text-slate-500 dark:text-slate-400">{{ slot }}</div>
+    } @for (row of rows(); track row.day) {
+    <div class="flex items-center text-xs text-slate-500 dark:text-slate-400">{{ row.day }}</div>
+    @for (cell of row.cells; track $index) {
+    <div
+      class="flex h-9 items-center justify-center rounded text-xs font-semibold tabular-nums hover:outline hover:outline-2 hover:-outline-offset-2 hover:outline-blue-700"
+      [class]="cell.light ? 'text-white' : 'text-slate-800 dark:text-slate-100'"
+      [style.background-color]="cell.color"
+      [attr.title]="cell.title"
+    >
+      {{ cell.count }}
+    </div>
+    } }
+  </div>
+  <div class="mt-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+    moins
+    <span class="h-2.5 w-28 rounded bg-gradient-to-r from-blue-500/10 to-blue-500/95"></span>
+    plus
+  </div>
+</div>

@@ -1,0 +1,86 @@
+@let sales = data();
+@if (sales === undefined) {
+<div class="flex justify-center py-16"><p-progress-spinner ariaLabel="Chargement" strokeWidth="4" styleClass="!size-10" /></div>
+} @else if (sales === null) {
+<p class="py-10 text-center text-slate-500 dark:text-slate-400">Les chiffres sont indisponibles pour le moment.</p>
+} @else if (sales.ordersCount === 0) {
+<p class="py-10 text-center text-slate-500 dark:text-slate-400">Aucune commande livrée sur cette période.</p>
+} @else {
+<div class="flex flex-col gap-4">
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <p-card styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600">
+      <ng-template #title><span class="text-lg">Facturé par semaine</span></ng-template>
+      <p class="mb-2 text-xs text-slate-500 dark:text-slate-400">Par date de livraison, en Ar (k : millier, M : million)</p>
+      <overview-chart
+        type="bar"
+        [labels]="weekLabels()"
+        [series]="weekSeries()"
+        [format]="formatCompactAmount"
+        description="Facturé par semaine"
+        height="16rem"
+      />
+    </p-card>
+
+    <p-card styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600">
+      <ng-template #title><span class="text-lg">Jours et créneaux les plus chargés</span></ng-template>
+      <p class="mb-3 text-xs text-slate-500 dark:text-slate-400">
+        Nombre de livraisons selon l'heure de début du créneau
+      </p>
+      <heatmap [values]="sales.heatmap" />
+    </p-card>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-5">
+    <p-card header="Articles les plus vendus" class="xl:col-span-3" styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600">
+      <p-table [value]="itemRows()" size="small" [scrollable]="true">
+        <ng-template #header>
+          <tr>
+            <th>Article</th>
+            <th class="text-right">Quantité</th>
+            <th class="text-right">Facturé</th>
+            <th class="text-right">Part</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-item>
+          <tr>
+            <td class="font-medium">{{ item.label }}</td>
+            <td class="text-right tabular-nums">{{ item.quantity }}</td>
+            <td class="text-right tabular-nums">{{ formatAmount(item.amount) }}</td>
+            <td class="text-right tabular-nums">{{ percentOf(item.amount, sales.billed).toFixed(1).replace('.', ',') }} %</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+
+    <p-card header="Formes et tailles" class="xl:col-span-2" styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600">
+      <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Par forme (commandes)</p>
+      <horizontal-bars [rows]="shapeRows()" />
+      <div class="my-4 border-t border-slate-200 dark:border-slate-700"></div>
+      <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Par taille (commandes)</p>
+      <horizontal-bars [rows]="sizeRows()" />
+    </p-card>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <p-card header="Origine des commandes" styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600">
+      <horizontal-bars [rows]="channelRows()" [max]="sales.ordersCount" />
+    </p-card>
+
+    <p-card header="Retrait ou livraison" styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600">
+      <horizontal-bars [rows]="fulfilmentRows()" [max]="sales.ordersCount" />
+      <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+        Frais de livraison facturés : <strong class="tabular-nums">{{ formatAmount(sales.fulfilment.deliveryFees) }}</strong>
+      </p>
+    </p-card>
+
+    <p-card header="Par boutique" styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600">
+      <horizontal-bars [rows]="shopRows()" [max]="sales.ordersCount" />
+      <ul class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+        @for (shop of sales.shops; track shop.name) {
+        <li>{{ shop.name }} : <span class="tabular-nums">{{ formatAmount(shop.amount) }}</span></li>
+        }
+      </ul>
+    </p-card>
+  </div>
+</div>
+}

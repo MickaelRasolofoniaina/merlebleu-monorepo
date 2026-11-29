@@ -97,21 +97,21 @@
                                 <span class="inline-block h-2.5 w-2.5 rounded-full" [style.background]="line.walletColor"></span>{{ line.walletName }}
                               </span>
                             </td>
-                            <td class="py-1 text-right tabular-nums">{{ formatAmount(line.calculatedAmount) }}</td>
+                            <td class="py-1 text-right tabular-nums">{{ formatAmount(line.calculatedAmount) }} Ar</td>
                             <td class="py-1 text-right tabular-nums">
                               @if (line.countedAmount === null) {
                                 <span class="text-slate-400">non compté</span>
                               } @else {
-                                {{ formatAmount(line.countedAmount) }}
+                                {{ formatAmount(line.countedAmount) }} Ar
                               }
                             </td>
                             <td
                               class="py-1 text-right tabular-nums"
                               [class]="line.gap < 0 ? 'font-semibold text-red-700 dark:text-red-400' : line.gap > 0 ? 'font-semibold text-green-700 dark:text-green-400' : ''"
                             >
-                              {{ line.countedAmount === null ? '—' : (line.gap > 0 ? '+ ' : '') + formatAmount(line.gap) }}
+                              {{ line.countedAmount === null ? '—' : (line.gap > 0 ? '+ ' : '') + formatAmount(line.gap) + ' Ar' }}
                             </td>
-                            <td class="py-1 text-right font-semibold tabular-nums">{{ formatAmount(line.frozenAmount) }}</td>
+                            <td class="py-1 text-right font-semibold tabular-nums">{{ formatAmount(line.frozenAmount) }} Ar</td>
                           </tr>
                         }
                       </tbody>

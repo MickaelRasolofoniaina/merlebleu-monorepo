@@ -1,9 +1,22 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, ILike, Repository } from 'typeorm';
 import { ResultPaged } from '@merlebleu/shared';
 import { getPaginationParams } from '@shared/pagination/pagination.utils';
 import { IngredientEntity, IngredientSchema } from './ingredient.entity';
+import { RecipeLineEntity, RecipeLineSchema } from './recipe/recipe.entity';
+import {
+  ProductionConsumptionEntity,
+  ProductionConsumptionSchema,
+} from './production/production.entity';
+import {
+  StockEntryEntity,
+  StockEntrySchema,
+} from './stock-entry/stock-entry.entity';
 import {
   CreateIngredientDto,
   UpdateIngredientDto,
@@ -15,6 +28,12 @@ export class IngredientService {
   constructor(
     @InjectRepository(IngredientSchema)
     private readonly repo: Repository<IngredientEntity>,
+    @InjectRepository(RecipeLineSchema)
+    private readonly recipeLineRepo: Repository<RecipeLineEntity>,
+    @InjectRepository(ProductionConsumptionSchema)
+    private readonly consumptionRepo: Repository<ProductionConsumptionEntity>,
+    @InjectRepository(StockEntrySchema)
+    private readonly stockEntryRepo: Repository<StockEntryEntity>,
   ) {}
 
   async findIngredients(
@@ -41,6 +60,8 @@ export class IngredientService {
     const entity = this.repo.create({
       label: dto.label,
       unit: { id: dto.unitId },
+      entryUnit: dto.entryUnitId ? { id: dto.entryUnitId } : null,
+      entryUnitFactor: dto.entryUnitId ? (dto.entryUnitFactor ?? null) : null,
       defaultPaymentMethod: dto.defaultPaymentMethodId
         ? { id: dto.defaultPaymentMethodId }
         : null,
@@ -55,6 +76,10 @@ export class IngredientService {
     await this.repo.update(id, {
       label: dto.label,
       unit: { id: dto.unitId },
+      ...(dto.entryUnitId !== undefined && {
+        entryUnit: dto.entryUnitId ? { id: dto.entryUnitId } : null,
+        entryUnitFactor: dto.entryUnitId ? (dto.entryUnitFactor ?? null) : null,
+      }),
       ...(dto.defaultPaymentMethodId !== undefined && {
         defaultPaymentMethod: dto.defaultPaymentMethodId
           ? { id: dto.defaultPaymentMethodId }
@@ -68,6 +93,23 @@ export class IngredientService {
   }
 
   async deleteIngredient(id: string): Promise<void> {
+    const [inRecipes, inProductions, inStockEntries] = await Promise.all([
+      this.recipeLineRepo.count({ where: { ingredient: { id } } }),
+      this.consumptionRepo.count({ where: { ingredient: { id } } }),
+      this.stockEntryRepo.count({ where: { ingredient: { id } } }),
+    ]);
+    if (inRecipes > 0)
+      throw new ConflictException(
+        'Cet ingrédient est utilisé dans une recette, retirez-le de la recette avant de le supprimer',
+      );
+    if (inProductions > 0)
+      throw new ConflictException(
+        'Cet ingrédient a déjà été consommé par une production, il ne peut plus être supprimé',
+      );
+    if (inStockEntries > 0)
+      throw new ConflictException(
+        'Cet ingrédient a des entrées de stock, il ne peut plus être supprimé',
+      );
     const result = await this.repo.delete(id);
     if (!result.affected)
       throw new NotFoundException(`Ingrédient avec l'id ${id} introuvable`);

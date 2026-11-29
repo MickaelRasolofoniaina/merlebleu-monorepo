@@ -50,7 +50,7 @@
         </span>
         }
       </button>
-      <p-popover #notifPopover>
+      <p-popover #notifPopover (onShow)="refreshNotifications()">
         <app-notification-panel (notificationOpened)="notifPopover.hide()" />
       </p-popover>
       <button

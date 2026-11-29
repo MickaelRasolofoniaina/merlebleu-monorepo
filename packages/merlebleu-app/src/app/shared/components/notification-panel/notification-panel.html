@@ -35,16 +35,23 @@
           >
             {{ meta.description(notification.customerName, notification.actorName) }}
           </div>
-          <div class="text-xs text-slate-500 mt-1 dark:text-slate-400">
-            {{ formatNotificationDate(notification.createdAt) }}
+          <div class="mt-1 flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-500 dark:text-slate-400">
+              {{ formatNotificationDate(notification.createdAt) }}
+            </span>
+            @if (!notification.isRead) {
+              <button
+                type="button"
+                class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-blue-600 transition-colors hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-slate-600"
+                aria-label="Marquer comme lue"
+                title="Marquer comme lue"
+                (click)="onMarkAsRead($event, notification)"
+              >
+                <i class="pi pi-check text-sm"></i>
+              </button>
+            }
           </div>
         </div>
-        @if (!notification.isRead) {
-          <span
-            class="mt-1 size-2 shrink-0 rounded-full bg-blue-500"
-            aria-label="Non lue"
-          ></span>
-        }
       </div>
     }
   </div>

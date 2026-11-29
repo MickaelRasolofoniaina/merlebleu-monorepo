@@ -7,7 +7,6 @@ import { TooltipModule } from 'primeng/tooltip';
 import { AvatarModule } from 'primeng/avatar';
 import { Button } from 'primeng/button';
 import { Popover } from 'primeng/popover';
-import { OverlayBadge } from 'primeng/overlaybadge';
 import { BadgeModule } from 'primeng/badge';
 import { Router } from '@angular/router';
 import { AuthService } from './shared/services/auth.service';
@@ -45,7 +44,6 @@ interface MenuSection {
     AvatarModule,
     Button,
     Popover,
-    OverlayBadge,
     NotificationPanelComponent,
   ],
   templateUrl: './app-layout.html',
@@ -69,7 +67,7 @@ export class AppLayout implements OnInit, OnDestroy {
       prefixes: ['/dashboard'],
       items: [
         { label: "Aujourd'hui", icon: 'pi pi-calendar', routerLink: ['/dashboard/today'] },
-        { label: 'Commandes', icon: 'pi pi-chart-bar', routerLink: ['/dashboard/order'] },
+        { label: 'Pilotage', icon: 'pi pi-chart-bar', routerLink: ['/dashboard/overview'] },
       ],
     },
     {
@@ -124,6 +122,21 @@ export class AppLayout implements OnInit, OnDestroy {
       ],
     },
     {
+      id: 'ingredients',
+      label: 'Production',
+      shortLabel: 'Prod.',
+      icon: 'pi pi-hammer',
+      prefixes: ['/ingredient'],
+      items: [
+        { label: 'Recettes', icon: 'pi pi-book', routerLink: ['/ingredient/recipe'] },
+        { label: 'Production', icon: 'pi pi-calendar', routerLink: ['/ingredient/production'] },
+        { label: 'Récapitulatif', icon: 'pi pi-table', routerLink: ['/ingredient/summary'] },
+        { label: 'Entrée de stock', icon: 'pi pi-box', routerLink: ['/ingredient/stock-entry'] },
+        { label: 'Ingrédients', icon: 'pi pi-database', routerLink: ['/ingredient/ingredient'] },
+        { label: 'Unité', icon: 'pi pi-book', routerLink: ['/ingredient/unit'] },
+      ],
+    },
+    {
       id: 'expenses',
       label: 'Dépenses',
       shortLabel: 'Dép.',
@@ -137,25 +150,12 @@ export class AppLayout implements OnInit, OnDestroy {
       ],
     },
     {
-      id: 'ingredients',
-      label: 'Ingrédients',
-      shortLabel: 'Ingr.',
-      icon: 'pi pi-database',
-      prefixes: ['/ingredient'],
-      items: [
-        { label: 'Achat', icon: 'pi pi-wallet', routerLink: ['/ingredient/purchase'] },
-        { label: 'Inventaire', icon: 'pi pi-clipboard', routerLink: ['/ingredient/inventory'] },
-        { label: 'Liste', icon: 'pi pi-database', routerLink: ['/ingredient/ingredient'] },
-        { label: 'Unité', icon: 'pi pi-book', routerLink: ['/ingredient/unit'] },
-      ],
-    },
-    {
       id: 'inventory',
-      label: 'Inventaire',
-      shortLabel: 'Stock',
+      label: 'Catalogue',
+      shortLabel: 'Catalogue',
       icon: 'pi pi-box',
       prefixes: ['/inventory'],
-      items: [{ label: 'Articles', icon: 'pi pi-box', routerLink: ['/inventory/item'] }],
+      items: [{ label: 'Article', icon: 'pi pi-box', routerLink: ['/inventory/item'] }],
     },
     {
       id: 'settings',
@@ -237,6 +237,11 @@ export class AppLayout implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.notificationService.disconnect();
+  }
+
+  protected refreshNotifications(): void {
+    this.notificationService.loadRecent();
+    this.notificationService.refreshUnreadCount();
   }
 
   toggleSidebar(): void {

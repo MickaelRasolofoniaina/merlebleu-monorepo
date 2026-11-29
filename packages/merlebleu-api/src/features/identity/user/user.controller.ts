@@ -74,6 +74,7 @@ export class UserController {
   }
 
   @Get()
+  @Roles(UserRole.ADMIN)
   getAllUsers() {
     return this.userService.getAllUsers();
   }

@@ -27,6 +27,11 @@ const PASTRY_NOTIFICATION_ROLES = [UserRole.PASTRY_CHEF, UserRole.ADMIN];
 const CASHIER_NOTIFICATION_ROLES = [UserRole.CASHIER, UserRole.ADMIN];
 const TODAY_TO_DELIVER_STATUSES = [OrderStatus.TODO, OrderStatus.TODELIVER];
 
+const CLOSED_ORDER_STATUSES: OrderStatus[] = [
+  OrderStatus.DELIVERED,
+  OrderStatus.CANCELLED,
+];
+
 const LATE_ORDER_STATUSES = [
   OrderStatus.TODO,
   OrderStatus.INPROGRESS,
@@ -92,6 +97,7 @@ export class OrderService {
       status?: OrderStatus;
       statuses?: OrderStatus[];
       excludeDelivered?: boolean;
+      excludeCancelled?: boolean;
       shopId?: string;
     },
   ): Promise<ResultPaged<OrderEntity>> {
@@ -144,10 +150,17 @@ export class OrderService {
       query.andWhere('orders.orderStatus IN (:...statuses)', {
         statuses: filters.statuses,
       });
-    } else if (filters?.excludeDelivered) {
-      query.andWhere('orders.orderStatus != :deliveredStatus', {
-        deliveredStatus: OrderStatus.DELIVERED,
-      });
+    } else {
+      if (filters?.excludeDelivered) {
+        query.andWhere('orders.orderStatus != :deliveredStatus', {
+          deliveredStatus: OrderStatus.DELIVERED,
+        });
+      }
+      if (filters?.excludeCancelled) {
+        query.andWhere('orders.orderStatus != :cancelledStatus', {
+          cancelledStatus: OrderStatus.CANCELLED,
+        });
+      }
     }
 
     if (filters?.shopId) {
@@ -383,6 +396,18 @@ export class OrderService {
 
     const { orderData, orderItems } = this.splitOrderInput(order);
 
+    // once delivered or cancelled, the payments are settled in the ledger and must stay untouched
+    if (
+      CLOSED_ORDER_STATUSES.includes(existingOrder.orderStatus as OrderStatus) &&
+      (Number(order.paidAmount) !== Number(existingOrder.paidAmount) ||
+        Number(order.balanceAmount) !== Number(existingOrder.balanceAmount) ||
+        order.paymentMethodId !== existingOrder.paymentMethod?.id)
+    ) {
+      throw new BadRequestException(
+        "Les paiements d'une commande livrée ou annulée ne peuvent pas être modifiés.",
+      );
+    }
+
     const before = {
       date: existingOrder.orderDate,
       deposit: this.getDeposit(existingOrder),
@@ -432,6 +457,17 @@ export class OrderService {
       throw new NotFoundException(`Order with id ${id} not found`);
     }
 
+    if (status === OrderStatus.DELIVERED) {
+      throw new BadRequestException(
+        'Une commande doit être livrée via la livraison, avec son paiement.',
+      );
+    }
+    if (CLOSED_ORDER_STATUSES.includes(existingOrder.orderStatus as OrderStatus)) {
+      throw new BadRequestException(
+        'Le statut d’une commande livrée ou annulée ne peut plus être modifié.',
+      );
+    }
+
     existingOrder.orderStatus = status;
 
     await this.orderRepository.save(existingOrder);
@@ -442,6 +478,15 @@ export class OrderService {
         customerName: existingOrder.customerName,
         actorName,
         targetRoles: CASHIER_NOTIFICATION_ROLES,
+      });
+    }
+
+    if (status === OrderStatus.CANCELLED) {
+      await this.notify(NotificationType.ORDER_CANCELLED, {
+        orderId: existingOrder.id,
+        customerName: existingOrder.customerName,
+        actorName,
+        targetRoles: PASTRY_NOTIFICATION_ROLES,
       });
     }
 

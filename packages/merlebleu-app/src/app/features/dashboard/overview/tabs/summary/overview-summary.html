@@ -1,0 +1,148 @@
+@let summary = data();
+@if (summary === undefined) {
+<div class="flex justify-center py-16"><p-progress-spinner ariaLabel="Chargement" strokeWidth="4" styleClass="!size-10" /></div>
+} @else if (summary === null) {
+<p class="py-10 text-center text-slate-500 dark:text-slate-400">Les chiffres sont indisponibles pour le moment.</p>
+} @else {
+<div class="flex flex-col gap-5">
+  @if (summary.cashed && summary.spent && summary.result && summary.balanceDue) {
+  <section>
+    <h3 class="mb-2 text-lg font-semibold text-slate-900 dark:text-white">Finance</h3>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <kpi-card
+        label="Facturé"
+        tone="blue"
+        [value]="formatAmount(summary.billed.current)"
+        [comparison]="summary.billed"
+        [previousLabel]="previousLabel()"
+        hint="livraisons de la période"
+      />
+      <kpi-card
+        label="Encaissé"
+        tone="green"
+        [value]="formatAmount(summary.cashed.current)"
+        [comparison]="summary.cashed"
+        [previousLabel]="previousLabel()"
+        hint="acomptes et soldes reçus"
+      />
+      <kpi-card
+        label="Dépenses payées"
+        tone="red"
+        [value]="formatAmount(summary.spent.current)"
+        [comparison]="summary.spent"
+        [goodWhenUp]="false"
+        [previousLabel]="previousLabel()"
+      />
+      <kpi-card
+        label="Résultat"
+        [value]="formatAmount(summary.result.current)"
+        [comparison]="summary.result"
+        [tone]="summary.result.current < 0 ? 'red' : 'teal'"
+        [previousLabel]="previousLabel()"
+        hint="encaissé − dépenses"
+      />
+      <kpi-card
+        label="Reste à encaisser"
+        tone="orange"
+        [value]="formatAmount(summary.balanceDue.amount)"
+        [hint]="summary.balanceDue.ordersCount + ' commande(s) livrée(s) non soldée(s)'"
+      />
+    </div>
+  </section>
+  }
+
+  <section>
+    <h3 class="mb-2 text-lg font-semibold text-slate-900 dark:text-white">Activité</h3>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      @if (!summary.cashed) {
+      <kpi-card
+        label="Facturé"
+        tone="blue"
+        [value]="formatAmount(summary.billed.current)"
+        [comparison]="summary.billed"
+        [previousLabel]="previousLabel()"
+        hint="livraisons de la période"
+      />
+      }
+      <kpi-card
+        label="Commandes livrées"
+        tone="indigo"
+        [value]="'' + summary.deliveredOrders.current"
+        [comparison]="summary.deliveredOrders"
+        [previousLabel]="previousLabel()"
+        hint="hors annulées"
+      />
+      @if (basket(); as basket) {
+      <kpi-card
+        label="Panier moyen"
+        tone="purple"
+        [value]="basket.value"
+        [comparison]="basket.comparison"
+        [previousLabel]="previousLabel()"
+      />
+      }
+      @if (facebookShare(); as share) {
+      <kpi-card
+        label="Part Facebook"
+        tone="sky"
+        [value]="share.value.toFixed(1).replace('.', ',') + ' %'"
+        [comparison]="share.comparison"
+        [previousLabel]="previousLabel()"
+        [hint]="summary.facebookOrders.current + ' commande(s) sur ' + summary.deliveredOrders.current"
+      />
+      }
+      <kpi-card
+        label="Gâteaux à préparer"
+        tone="amber"
+        [value]="'' + summary.cakesToPrepare"
+        hint="sur les 7 prochains jours"
+      />
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-5">
+    <p-card styleClass="border border-slate-300 shadow-md dark:border-slate-600" class="xl:col-span-3">
+      <ng-template #title>
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <span class="text-lg">{{ trendTitle() }}</span>
+          <span class="text-xs font-normal text-slate-500 dark:text-slate-400">
+            {{ periodLabel() }} comparé à {{ previousLabel() }} · par date de livraison
+          </span>
+        </div>
+      </ng-template>
+      <overview-chart
+        type="line"
+        [labels]="trendLabels()"
+        [series]="trendSeries()"
+        [format]="formatCompactAmount"
+        [description]="trendTitle() + ', ' + periodLabel() + ' comparé à ' + previousLabel()"
+        height="18rem"
+      />
+    </p-card>
+
+    @if (summary.todo) {
+    <p-card header="À traiter" styleClass="h-full border border-slate-300 shadow-md dark:border-slate-600" class="xl:col-span-2">
+      @if (todo().length === 0) {
+      <p class="text-slate-500 dark:text-slate-400">Rien à signaler pour le moment.</p>
+      } @else {
+      <div class="flex flex-col gap-2">
+        @for (item of todo(); track item.title) {
+        <a
+          [routerLink]="item.link"
+          class="block rounded-lg border px-3 py-2.5 text-sm no-underline hover:brightness-95"
+          [class]="todoClasses[item.tone]"
+        >
+          <div class="flex items-center gap-2 font-semibold">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ item.title }}
+          </div>
+          <div class="mt-0.5">{{ item.detail }}</div>
+          <div class="mt-1 text-xs font-semibold">{{ item.linkLabel }} →</div>
+        </a>
+        }
+      </div>
+      }
+    </p-card>
+    }
+  </div>
+</div>
+}

@@ -1,3 +1,5 @@
+<p-confirm-dialog />
+
 <div class="flex justify-between items-center mb-4">
   <h2 class="text-2xl font-bold">Toutes les commandes</h2>
   <p-button label="Nouvelle commande" icon="pi pi-plus" severity="primary" (onClick)="openAddOrder()" />
@@ -91,6 +93,15 @@
       (onChange)="applyFilters()"
     />
     <label for="includeDelivered" class="text-sm cursor-pointer">Inclure les commandes livrées</label>
+  </div>
+  <div class="flex items-center gap-2">
+    <p-checkbox
+      inputId="includeCancelled"
+      [(ngModel)]="includeCancelled"
+      [binary]="true"
+      (onChange)="applyFilters()"
+    />
+    <label for="includeCancelled" class="text-sm cursor-pointer">Inclure les commandes annulées</label>
   </div>
   <p-button
     icon="pi pi-filter"
@@ -191,10 +202,12 @@
   [totalRecords]="totalRecords"
   [first]="first"
   [pageSize]="rows"
+  [showCancelAction]="true"
   (pageChange)="onPageChange($event)"
   (viewDetail)="openOrderDetail($event)"
   (editOrder)="openEditOrder($event)"
   (deliver)="openDeliverDialog($event)"
+  (cancelOrder)="confirmCancelOrder($event)"
 />
 } @else {
 <order-agenda-view

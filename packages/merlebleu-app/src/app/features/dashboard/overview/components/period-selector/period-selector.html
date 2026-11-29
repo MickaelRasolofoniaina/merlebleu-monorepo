@@ -1,0 +1,33 @@
+<div class="flex flex-wrap items-center gap-2">
+  <p-selectbutton
+    [options]="periodOptions"
+    [ngModel]="selection().period"
+    (ngModelChange)="changePeriod($event)"
+    optionLabel="label"
+    optionValue="value"
+    [allowEmpty]="false"
+    size="small"
+  />
+  <div class="inline-flex items-center gap-1">
+    <p-button
+      icon="pi pi-angle-left"
+      [outlined]="true"
+      severity="secondary"
+      size="small"
+      ariaLabel="Période précédente"
+      (onClick)="shift(-1)"
+    />
+    <span class="min-w-34 text-center text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
+      {{ label() }}
+    </span>
+    <p-button
+      icon="pi pi-angle-right"
+      [outlined]="true"
+      severity="secondary"
+      size="small"
+      ariaLabel="Période suivante"
+      [disabled]="isNextDisabled()"
+      (onClick)="shift(1)"
+    />
+  </div>
+</div>

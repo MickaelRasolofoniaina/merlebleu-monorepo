@@ -94,13 +94,22 @@
             (onClick)="editOrder.emit(order)"
           />
           }
+          @if (canCancel(order)) {
+          <p-button
+            icon="pi pi-trash"
+            severity="danger"
+            size="small"
+            ariaLabel="Annuler la commande"
+            (onClick)="cancelOrder.emit(order)"
+          />
+          }
         </div>
       </td>
     </tr>
   </ng-template>
   <ng-template #emptymessage>
     <tr>
-      <td colspan="6" class="py-6 text-center">Aucune commande à afficher</td>
+      <td colspan="6" class="py-6 text-center!">Aucune commande à afficher</td>
     </tr>
   </ng-template>
 </p-table>
